@@ -35,6 +35,51 @@ EXAMPLE_AUDIO = PROJECT_ROOT / "examples" / "datasets" / "speech_commands.zip"
 EXAMPLE_TEXT = PROJECT_ROOT / "examples" / "datasets" / "support_tickets.zip"
 EXAMPLE_VIDEO = PROJECT_ROOT / "examples" / "datasets" / "pattern_clips.zip"
 EXAMPLE_MIXED = PROJECT_ROOT / "examples" / "datasets" / "shapes_survey.zip"
+
+
+def _is_lfs_pointer(path: Path) -> bool:
+    """Hugging Face stores large example files via Xet/LFS; some deployment paths
+    (a plain git checkout without the Xet smudge filter) leave the small pointer
+    stub on disk instead of the real file. Detect that so we can regenerate it."""
+    try:
+        with path.open("rb") as f:
+            head = f.read(64)
+    except OSError:
+        return False
+    return head.startswith(b"version https://git-lfs")
+
+
+def _ensure_example_files() -> None:
+    """Regenerate any example dataset that is missing or is an unresolved
+    LFS/Xet pointer stub, using the generator scripts in examples/."""
+    import sys
+
+    examples_dir = PROJECT_ROOT / "examples"
+    generators = {
+        EXAMPLE_IMAGES: "make_shapes_zip",
+        EXAMPLE_AUDIO: "make_audio_zip",
+        EXAMPLE_TEXT: "make_text_zip",
+        EXAMPLE_VIDEO: "make_video_zip",
+        EXAMPLE_MIXED: "make_mixed_zip",
+    }
+    broken = {
+        path: module_name
+        for path, module_name in generators.items()
+        if not path.exists() or _is_lfs_pointer(path)
+    }
+    if not broken:
+        return
+    sys.path.insert(0, str(examples_dir))
+    for path, module_name in broken.items():
+        try:
+            module = __import__(module_name)
+            module.main()
+        except Exception as exc:  # pragma: no cover - best-effort regeneration
+            print(f"Could not regenerate example {path.name} from {module_name}: {exc}")
+
+
+_ensure_example_files()
+
 MAX_PLOTS = 6
 POLL_SECONDS = 0.6
 SCREENS = ("welcome", "upload", "office", "results")
