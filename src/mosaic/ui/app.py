@@ -50,8 +50,18 @@ def _is_lfs_pointer(path: Path) -> bool:
 
 
 def _ensure_example_files() -> None:
-    """Regenerate any example dataset that is missing or is an unresolved
-    LFS/Xet pointer stub, using the generator scripts in examples/."""
+    """Fix any example dataset that is missing or is an unresolved LFS/Xet
+    pointer stub (seen when the platform's own build step checks out this
+    Space's repo without resolving Xet-stored files).
+
+    Primary fix: re-download the real bytes from this Space's own repo via
+    huggingface_hub, which resolves Xet storage correctly (unlike a plain git
+    checkout). Falls back to the local generator script in examples/ for the
+    datasets that can actually be rebuilt from scratch on Linux (make_audio_zip
+    and make_video_zip need the Windows speech synthesizer, so they only work
+    as a fallback when run on Windows).
+    """
+    import os
     import sys
 
     examples_dir = PROJECT_ROOT / "examples"
@@ -67,6 +77,29 @@ def _ensure_example_files() -> None:
         for path, module_name in generators.items()
         if not path.exists() or _is_lfs_pointer(path)
     }
+    if not broken:
+        return
+
+    space_id = os.environ.get("SPACE_ID")
+    if space_id:
+        from huggingface_hub import hf_hub_download
+
+        still_broken: dict[Path, str] = {}
+        for path, module_name in broken.items():
+            rel_path = path.relative_to(PROJECT_ROOT).as_posix()
+            try:
+                downloaded = hf_hub_download(
+                    repo_id=space_id, repo_type="space", filename=rel_path, force_download=True
+                )
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(Path(downloaded).read_bytes())
+                if _is_lfs_pointer(path):
+                    raise ValueError("downloaded content is still a pointer")
+            except Exception as exc:  # pragma: no cover - best-effort fetch
+                print(f"Could not fetch example {path.name} from {space_id}: {exc}")
+                still_broken[path] = module_name
+        broken = still_broken
+
     if not broken:
         return
     sys.path.insert(0, str(examples_dir))
