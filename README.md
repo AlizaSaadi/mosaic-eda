@@ -12,6 +12,21 @@ short_description: Agents that clean, explore, and fact-check any dataset
 
 # MOSAIC EDA
 
+[![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logoColor=white&logo=python)](https://www.python.org/)
+[![CrewAI](https://img.shields.io/badge/CrewAI-FF6F61?style=flat&logoColor=white)](https://www.crewai.com/)
+[![Gradio](https://img.shields.io/badge/Gradio-F97316?style=flat&logoColor=white&logo=gradio)](https://www.gradio.app/)
+
+[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-8E75B2?style=flat&logoColor=white&logo=googlegemini)](https://ai.google.dev/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat&logoColor=white&logo=pytorch)](https://pytorch.org/)
+[![Transformers](https://img.shields.io/badge/Transformers-FFD21E?style=flat&logoColor=black&logo=huggingface)](https://huggingface.co/docs/transformers/)
+[![Faster-Whisper](https://img.shields.io/badge/Faster--Whisper-412991?style=flat&logoColor=white)](https://github.com/SYSTRAN/faster-whisper)
+
+[![pandas](https://img.shields.io/badge/pandas-150458?style=flat&logoColor=white&logo=pandas)](https://pandas.pydata.org/)
+[![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat&logoColor=white&logo=numpy)](https://numpy.org/)
+[![Plotly](https://img.shields.io/badge/Plotly-3F4F75?style=flat&logoColor=white&logo=plotly)](https://plotly.com/python/)
+[![Matplotlib](https://img.shields.io/badge/Matplotlib-11557C?style=flat&logoColor=white)](https://matplotlib.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/AlizaSaadi/mosaic-eda)
+
 **Multimodal Orchestrated System for Analysis, Inspection & Cleaning**, a project by Aliza Saadi.
 
 A team of five AI agents, built with [CrewAI](https://www.crewai.com/), that cleans,
